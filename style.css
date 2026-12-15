@@ -1738,3 +1738,24 @@ input:hover,
 textarea:hover {
     border-color: #3b66b8
 }
+
+@media (max-width: 760px) {
+    footer {
+        padding-bottom: 5.5rem;
+    }
+
+    footer .cols {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    footer .cols>div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    footer .cols a {
+        white-space: nowrap;
+    }
+}
