@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="sr-Latn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pitanja | Mini Gym</title>
+    <meta name="description" content="Odgovori o porudžbini, plaćanju, dostavi i proizvodima.">
+    <meta name="theme-color" content="#0d0f13">
+    <link rel="icon" href="/slike/logo.jpg">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body data-font="pitanja" data-anim="mirno">
+    <header>
+        <div class="wrap">
+            <img src="/slike/logo.jpg" alt="">
+            <a class="brand" href="/">Mini Gym</a>
+            <nav class="menu" id="menu" aria-label="Glavni meni"><a href="/">Početna</a><a
+                    href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a href="/porucivanje/">Poručivanje</a><a
+                    href="/porudzbine/">Moja porudžbina</a><a href="/pitanja/" class="on"
+                    aria-current="page">Pitanja</a><a href="/kontakt/">Kontakt</a></nav>
+            <button id="burger" aria-label="Meni" aria-expanded="false" aria-controls="menu">☰</button>
+            <button class="cartbtn" id="open">Korpa (<span id="count">0</span>)</button>
+        </div>
+        <div id="progress"></div>
+    </header>
+    <section class="pagehead">
+        <div class="wrap">
+            <h1>Pitanja i odgovori</h1>
+            <p>Na jednom mestu odgovori o poručivanju, izmenama i otkazivanju, plaćanju, dostavi i samim proizvodima.
+                Ako tvoje pitanje nije ovde, postavi ga preko kontakt forme ili nas pozovi.</p>
+        </div>
+    </section>
+    <section class="block faq">
+        <div class="wrap">
+            <h2 class="grp">Porudžbina</h2>
+            <details>
+                <summary>Kako da naručim?</summary>
+                <p>Otvori katalog, dodaj proizvode u korpu, upiši podatke i klikni „Pošalji porudžbinu“. Javićemo ti se
+                    da sve potvrdimo.</p>
+            </details>
+            <details>
+                <summary>Da li mi treba nalog?</summary>
+                <p>Ne. Dovoljni su ime, telefon i adresa. Imejl nije obavezan.</p>
+            </details>
+            <details>
+                <summary>Mogu li da poručim bez korpe?</summary>
+                <p>Možeš. Pozovi 064 060 8859, piši na stefanmilic77@gmail.com ili pošalji poruku na Instagramu
+                    @mini.gym.</p>
+            </details>
+            <details>
+                <summary>Kako da izmenim porudžbinu?</summary>
+                <p>Otvori stranicu „Moja porudžbina“ i klikni „Izmeni“. Ako poručuješ sa drugog uređaja, popuni formu na
+                    istoj stranici ili nas pozovi.</p>
+            </details>
+            <details>
+                <summary>Kako da otkažem porudžbinu?</summary>
+                <p>Na stranici „Moja porudžbina“ klikni „Otkaži“ i potvrdi. Javi se što pre, a ako je paket već poslat,
+                    pozovi nas.</p>
+            </details>
+            <h2 class="grp">Plaćanje i dostava</h2>
+            <details>
+                <summary>Da li plaćam na sajtu?</summary>
+                <p>Ne. Sajt ne traži podatke o kartici. Način plaćanja dogovaramo kada potvrdimo porudžbinu.</p>
+            </details>
+            <details>
+                <summary>Koliko košta dostava i koliko traje?</summary>
+                <p>Cenu i rok dostave javljamo ti pri potvrdi porudžbine, pre slanja.</p>
+            </details>
+            <details>
+                <summary>Zašto piše „Cena na upit“?</summary>
+                <p>Za te proizvode cenu dobijaš od nas pre nego što bilo šta pošaljemo. Ništa nisi dužan dok ne
+                    potvrdiš.</p>
+            </details>
+            <h2 class="grp">Proizvodi</h2>
+            <details>
+                <summary>Mogu li da biram boju?</summary>
+                <p>Upiši željenu boju u napomenu uz porudžbinu. Javićemo ti da li je imamo.</p>
+            </details>
+            <details>
+                <summary>Koliko su velike mini sprave i privesci?</summary>
+                <p>Pošalji nam naziv proizvoda i javićemo ti dimenzije.</p>
+            </details>
+            <details>
+                <summary>Koju kredu da izaberem?</summary>
+                <p>Blok kredu lomiš i trljaš među dlanovima, mrežica manje praši okolo, a tečnu kredu naneseš na dlanove
+                    i sačekaš da se osuši. Proveri i pravila svoje teretane.</p>
+            </details>
+            <details>
+                <summary>Imate li nešto za poklon?</summary>
+                <p>Privesci su zgodan mali poklon, a stalak sa pločicom „Najjačem prijatelju“ je za nekoga posebnog. Ako
+                    se dvoumiš, piši nam.</p>
+            </details>
+            <p class="more"><a class="btn" href="/kontakt/">Postavi pitanje</a></p>
+        </div>
+    </section>
+    <footer>
+        <div class="wrap cols">
+            <div>
+                <h2>Mini Gym</h2>
+                <p>Mali tegovi, velika motivacija.</p>
+            </div>
+            <div><a href="/">Početna</a><a href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a
+                    href="/porucivanje/">Poručivanje</a><a href="/porudzbine/">Moja porudžbina</a><a
+                    href="/pitanja/">Pitanja</a><a href="/kontakt/">Kontakt</a></div>
+            <div><a href="tel:+381640608859">064 060 8859</a><a
+                    href="mailto:stefanmilic77@gmail.com">stefanmilic77@gmail.com</a><a
+                    href="https://www.instagram.com/mini.gym/" target="_blank" rel="noopener">Instagram @mini.gym</a>
+                <p><small>© <span id="year"></span> Mini Gym</small></p>
+            </div>
+        </div>
+    </footer>
+    <div class="float"><button id="up" class="light" hidden aria-label="Nazad na vrh">↑</button><a class="btn"
+            href="tel:+381640608859">Pozovi</a></div>
+    <dialog id="cart" aria-labelledby="cart-title">
+        <div class="panel">
+            <div class="top">
+                <h2 id="cart-title">Korpa</h2><button id="close">Zatvori</button>
+            </div>
+            <p id="empty">Korpa je prazna. Dodaj nešto iz ponude.</p>
+            <div id="editing" hidden>
+                <p>Menjaš porudžbinu <b id="editing-no"></b>.</p><button id="stop-edit">Odustani od izmene</button>
+            </div>
+            <div id="items"></div>
+            <p class="total" id="total"></p>
+            <form id="order">
+                <label>Ime i prezime<input name="ime" autocomplete="name" required></label>
+                <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+                <label>Imejl (nije obavezno)<input name="email" type="email" autocomplete="email"></label>
+                <label>Ulica i broj<input name="adresa" autocomplete="street-address" required></label>
+                <label>Grad i poštanski broj<input name="grad" required></label>
+                <label>Napomena (npr. željena boja)<textarea name="napomena" rows="3"></textarea></label>
+                <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button id="send">Pošalji porudžbinu</button>
+            </form>
+            <div id="msg" role="status"></div>
+        </div>
+    </dialog>
+
+    <script src="/proizvodi.js"></script>
+    <script src="/app.js"></script>
+</body>
+
+</html>

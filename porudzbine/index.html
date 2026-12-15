@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sr-Latn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Moja porudžbina | Mini Gym</title>
+    <meta name="description" content="Izmena i otkazivanje porudžbine.">
+    <meta name="theme-color" content="#0d0f13">
+    <link rel="icon" href="/slike/logo.jpg">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body data-font="porudzbine" data-anim="fokus">
+    <header>
+        <div class="wrap">
+            <img src="/slike/logo.jpg" alt="">
+            <a class="brand" href="/">Mini Gym</a>
+            <nav class="menu" id="menu" aria-label="Glavni meni"><a href="/">Početna</a><a
+                    href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a href="/porucivanje/">Poručivanje</a><a
+                    href="/porudzbine/" class="on" aria-current="page">Moja porudžbina</a><a
+                    href="/pitanja/">Pitanja</a><a href="/kontakt/">Kontakt</a></nav>
+            <button id="burger" aria-label="Meni" aria-expanded="false" aria-controls="menu">☰</button>
+            <button class="cartbtn" id="open">Korpa (<span id="count">0</span>)</button>
+        </div>
+        <div id="progress"></div>
+    </header>
+    <section class="pagehead">
+        <div class="wrap">
+            <h1>Moja porudžbina</h1>
+            <p>Ovde menjaš ili otkazuješ porudžbinu. Porudžbine poslate sa ovog uređaja vide se odmah, a za ostale
+                popuni formu. Svaki zahtev ti potvrđujemo.</p>
+        </div>
+    </section>
+    <section class="block">
+        <div class="wrap narrow">
+            <h2>Sa ovog uređaja</h2>
+            <div id="orders"></div>
+            <p id="orders-msg" role="status"></p>
+            <button id="forget" hidden>Obriši podatke sa ovog uređaja</button>
+        </div>
+    </section>
+    <section class="block white">
+        <div class="wrap narrow">
+            <h2>Poručio si sa drugog uređaja?</h2>
+            <form id="change">
+                <label>Šta želiš<select name="vrsta">
+                        <option value="Izmena">Izmenu porudžbine</option>
+                        <option value="Otkazivanje">Otkazivanje porudžbine</option>
+                    </select></label>
+                <label>Broj porudžbine (ako ga imaš)<input name="broj" placeholder="MG-261214-A1B2"></label>
+                <label>Ime i prezime<input name="ime" autocomplete="name" required></label>
+                <label>Telefon sa porudžbine<input name="telefon" type="tel" autocomplete="tel" required></label>
+                <label>Šta treba promeniti<textarea name="detalji" rows="4"></textarea></label>
+                <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button class="red">Pošalji zahtev</button>
+            </form>
+            <p id="change-msg" role="status"></p>
+        </div>
+    </section>
+    <footer>
+        <div class="wrap cols">
+            <div>
+                <h2>Mini Gym</h2>
+                <p>Mali tegovi, velika motivacija.</p>
+            </div>
+            <div><a href="/">Početna</a><a href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a
+                    href="/porucivanje/">Poručivanje</a><a href="/porudzbine/">Moja porudžbina</a><a
+                    href="/pitanja/">Pitanja</a><a href="/kontakt/">Kontakt</a></div>
+            <div><a href="tel:+381640608859">064 060 8859</a><a
+                    href="mailto:stefanmilic77@gmail.com">stefanmilic77@gmail.com</a><a
+                    href="https://www.instagram.com/mini.gym/" target="_blank" rel="noopener">Instagram @mini.gym</a>
+                <p><small>© <span id="year"></span> Mini Gym</small></p>
+            </div>
+        </div>
+    </footer>
+    <div class="float"><button id="up" class="light" hidden aria-label="Nazad na vrh">↑</button><a class="btn"
+            href="tel:+381640608859">Pozovi</a></div>
+    <dialog id="cart" aria-labelledby="cart-title">
+        <div class="panel">
+            <div class="top">
+                <h2 id="cart-title">Korpa</h2><button id="close">Zatvori</button>
+            </div>
+            <p id="empty">Korpa je prazna. Dodaj nešto iz ponude.</p>
+            <div id="editing" hidden>
+                <p>Menjaš porudžbinu <b id="editing-no"></b>.</p><button id="stop-edit">Odustani od izmene</button>
+            </div>
+            <div id="items"></div>
+            <p class="total" id="total"></p>
+            <form id="order">
+                <label>Ime i prezime<input name="ime" autocomplete="name" required></label>
+                <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+                <label>Imejl (nije obavezno)<input name="email" type="email" autocomplete="email"></label>
+                <label>Ulica i broj<input name="adresa" autocomplete="street-address" required></label>
+                <label>Grad i poštanski broj<input name="grad" required></label>
+                <label>Napomena (npr. željena boja)<textarea name="napomena" rows="3"></textarea></label>
+                <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button id="send">Pošalji porudžbinu</button>
+            </form>
+            <div id="msg" role="status"></div>
+        </div>
+    </dialog>
+
+    <script src="/proizvodi.js"></script>
+    <script src="/app.js"></script>
+</body>
+
+</html>

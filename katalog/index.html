@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="sr-Latn">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Katalog | Mini Gym</title>
+    <meta name="description" content="Svi Mini Gym proizvodi na jednom mestu.">
+    <meta name="theme-color" content="#0d0f13">
+    <link rel="icon" href="/slike/logo.jpg">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body data-font="katalog" data-anim="dinamicno">
+    <header>
+        <div class="wrap">
+            <img src="/slike/logo.jpg" alt="">
+            <a class="brand" href="/">Mini Gym</a>
+            <nav class="menu" id="menu" aria-label="Glavni meni"><a href="/">Početna</a><a href="/katalog/" class="on"
+                    aria-current="page">Katalog</a><a href="/o-nama/">O nama</a><a
+                    href="/porucivanje/">Poručivanje</a><a href="/porudzbine/">Moja porudžbina</a><a
+                    href="/pitanja/">Pitanja</a><a href="/kontakt/">Kontakt</a></nav>
+            <button id="burger" aria-label="Meni" aria-expanded="false" aria-controls="menu">☰</button>
+            <button class="cartbtn" id="open">Korpa (<span id="count">0</span>)</button>
+        </div>
+        <div id="progress"></div>
+    </header>
+    <section class="pagehead">
+        <div class="wrap">
+            <h1>Katalog</h1>
+            <p>Privesci sa tegovima za ključeve i torbu, umanjene sprave za policu i sto, kreda i magnezijum za trening.
+                Klikni na sliku da je uvećaš, a korpa sama pamti šta si izabrao.</p>
+        </div>
+    </section>
+    <main class="wrap" id="ponuda">
+
+        <div class="tools">
+            <nav aria-label="Kategorije">
+                <button data-cat="sve" aria-pressed="true">Sve</button>
+                <button data-cat="privesci" aria-pressed="false">Privesci</button>
+                <button data-cat="mini" aria-pressed="false">Mini sprave i tegovi</button>
+                <button data-cat="magnezijum" aria-pressed="false">Magnezijum</button>
+            </nav>
+            <div class="find">
+                <input id="search" type="search" placeholder="Pretraži katalog" aria-label="Pretraži katalog">
+                <select id="sort" aria-label="Sortiranje">
+                    <option value="">Redosled kataloga</option>
+                    <option value="az">Naziv A–Š</option>
+                    <option value="up">Cena rastuće</option>
+                    <option value="down">Cena opadajuće</option>
+                </select>
+            </div>
+        </div>
+        <ul id="grid"></ul>
+        <p id="none" hidden>Nema proizvoda za tu pretragu. Probaj drugu reč ili izaberi „Sve“.</p>
+        <div id="catalog-end"></div>
+    </main>
+    <section class="block white">
+        <div class="wrap">
+            <h2>Kako da izabereš</h2>
+            <div class="values">
+                <div class="reveal">
+                    <h3>Za poklon</h3>
+                    <p>Privezak je siguran izbor za nekoga ko trenira. Za posebnu priliku pogledaj stalak sa pločicom
+                        „Najjačem prijatelju“.</p>
+                </div>
+                <div class="reveal">
+                    <h3>Za radni sto</h3>
+                    <p>Mini klupa, stalak i tegovi zauzimaju malo mesta, a odmah pokazuju čime se baviš.</p>
+                </div>
+                <div class="reveal">
+                    <h3>Za trening</h3>
+                    <p>Blok kreda je klasik, mrežica manje praši, a tečna kreda se nanese i osuši na dlanovima.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="band">
+        <div class="wrap">
+            <h2>Ne nalaziš ono što tražiš?</h2>
+            <p>Opiši nam šta imaš na umu i javićemo ti da li to možemo da nabavimo ili napravimo.</p><a class="btn"
+                href="/kontakt/">Piši nam</a>
+        </div>
+    </section>
+    <footer>
+        <div class="wrap cols">
+            <div>
+                <h2>Mini Gym</h2>
+                <p>Mali tegovi, velika motivacija.</p>
+            </div>
+            <div><a href="/">Početna</a><a href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a
+                    href="/porucivanje/">Poručivanje</a><a href="/porudzbine/">Moja porudžbina</a><a
+                    href="/pitanja/">Pitanja</a><a href="/kontakt/">Kontakt</a></div>
+            <div><a href="tel:+381640608859">064 060 8859</a><a
+                    href="mailto:stefanmilic77@gmail.com">stefanmilic77@gmail.com</a><a
+                    href="https://www.instagram.com/mini.gym/" target="_blank" rel="noopener">Instagram @mini.gym</a>
+                <p><small>© <span id="year"></span> Mini Gym</small></p>
+            </div>
+        </div>
+    </footer>
+    <div class="float"><button id="up" class="light" hidden aria-label="Nazad na vrh">↑</button><a class="btn"
+            href="tel:+381640608859">Pozovi</a></div>
+    <dialog id="cart" aria-labelledby="cart-title">
+        <div class="panel">
+            <div class="top">
+                <h2 id="cart-title">Korpa</h2><button id="close">Zatvori</button>
+            </div>
+            <p id="empty">Korpa je prazna. Dodaj nešto iz ponude.</p>
+            <div id="editing" hidden>
+                <p>Menjaš porudžbinu <b id="editing-no"></b>.</p><button id="stop-edit">Odustani od izmene</button>
+            </div>
+            <div id="items"></div>
+            <p class="total" id="total"></p>
+            <form id="order">
+                <label>Ime i prezime<input name="ime" autocomplete="name" required></label>
+                <label>Telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
+                <label>Imejl (nije obavezno)<input name="email" type="email" autocomplete="email"></label>
+                <label>Ulica i broj<input name="adresa" autocomplete="street-address" required></label>
+                <label>Grad i poštanski broj<input name="grad" required></label>
+                <label>Napomena (npr. željena boja)<textarea name="napomena" rows="3"></textarea></label>
+                <input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button id="send">Pošalji porudžbinu</button>
+            </form>
+            <div id="msg" role="status"></div>
+        </div>
+    </dialog>
+    <dialog id="product" aria-labelledby="v-name">
+        <div class="view">
+            <img id="v-img" alt="">
+            <div>
+                <button id="v-close" class="light">Zatvori</button>
+                <h2 id="v-name"></h2>
+                <p id="v-price"></p>
+                <button id="v-add">Dodaj u korpu</button>
+                <div class="arrows"><button class="light" id="v-prev">Prethodni</button><button class="light"
+                        id="v-next">Sledeći</button></div>
+            </div>
+        </div>
+    </dialog>
+    <script src="/proizvodi.js"></script>
+    <script src="/app.js"></script>
+</body>
+
+</html>
