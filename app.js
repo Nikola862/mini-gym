@@ -333,3 +333,30 @@ document.addEventListener("click", e => {
   }, { once: true });
 });
 addEventListener("pageshow", () => document.body.classList.remove("is-leaving"));
+
+/* Automatski BASE prefiks (/mini-gym na GitHub Pages-u ili "" na root domenu) */
+const BASE = location.pathname.startsWith("/mini-gym") ? "/mini-gym" : "";
+
+if (BASE) {
+  document.querySelectorAll('link[href^="/"], script[src^="/"], img[src^="/"]').forEach(el => {
+    const attr = el.hasAttribute("href") ? "href" : "src";
+    const val = el.getAttribute(attr);
+    if (val && !val.startsWith(BASE + "/")) {
+      el.setAttribute(attr, BASE + val);
+    }
+  });
+}
+
+/* Osiguraj da linkovi na početnu vode na BASE + "/" (npr. /mini-gym/ ili /), a podstranice imaju "/" na kraju */
+document.querySelectorAll("a[href]").forEach(a => {
+  const raw = a.getAttribute("href");
+  if (!raw || raw.startsWith("#") || raw.startsWith("http") || raw.startsWith("mailto:") || raw.startsWith("tel:")) return;
+  let clean = raw.startsWith(BASE) ? raw.slice(BASE.length) || "/" : raw;
+  if (clean === "/") {
+    a.setAttribute("href", (BASE || "") + "/");
+  } else {
+    if (!clean.startsWith("/")) clean = "/" + clean;
+    if (!clean.endsWith("/")) clean += "/";
+    a.setAttribute("href", BASE + clean);
+  }
+});
