@@ -1759,3 +1759,30 @@ textarea:hover {
         white-space: nowrap;
     }
 }
+
+@media (max-width: 820px) {
+    footer {
+        padding-bottom: 5.5rem !important;
+    }
+
+    footer .cols,
+    .cols.footer-cols,
+    footer .wrap.cols {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.4rem !important;
+        align-items: start !important;
+        text-align: left !important;
+    }
+
+    footer .cols>div {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.45rem !important;
+    }
+
+    footer .cols a {
+        white-space: nowrap;
+    }
+}
