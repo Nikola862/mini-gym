@@ -2,19 +2,27 @@
 <html lang="sr-Latn">
 
 <head>
+    <script>
+        (function () {
+            const base = location.pathname.startsWith('/mini-gym') ? '/mini-gym/' : '/';
+            const b = document.createElement('base');
+            b.href = base;
+            document.head.prepend(b);
+        })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pitanja | Mini Gym</title>
     <meta name="description" content="Odgovori o porudžbini, plaćanju, dostavi i proizvodima.">
     <meta name="theme-color" content="#0d0f13">
-    <link rel="icon" href="/slike/logo.jpg">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="slike/logo.jpg">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body data-font="pitanja" data-anim="mirno">
     <header>
         <div class="wrap">
-            <img src="/slike/logo.jpg" alt="">
+            <img src="slike/logo.jpg" alt="">
             <a class="brand" href="/">Mini Gym</a>
             <nav class="menu" id="menu" aria-label="Glavni meni"><a href="/">Početna</a><a
                     href="/katalog/">Katalog</a><a href="/o-nama/">O nama</a><a href="/porucivanje/">Poručivanje</a><a
@@ -138,8 +146,8 @@
         </div>
     </dialog>
 
-    <script src="/proizvodi.js"></script>
-    <script src="/app.js"></script>
+    <script src="proizvodi.js"></script>
+    <script src="app.js"></script>
 </body>
 
 </html>

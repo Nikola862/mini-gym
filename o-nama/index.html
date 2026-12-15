@@ -2,19 +2,27 @@
 <html lang="sr-Latn">
 
 <head>
+    <script>
+        (function () {
+            const base = location.pathname.startsWith('/mini-gym') ? '/mini-gym/' : '/';
+            const b = document.createElement('base');
+            b.href = base;
+            document.head.prepend(b);
+        })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>O nama | Mini Gym</title>
     <meta name="description" content="Šta je Mini Gym.">
     <meta name="theme-color" content="#0d0f13">
-    <link rel="icon" href="/slike/logo.jpg">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="slike/logo.jpg">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body data-font="onama" data-anim="mirno">
     <header>
         <div class="wrap">
-            <img src="/slike/logo.jpg" alt="">
+            <img src="slike/logo.jpg" alt="">
             <a class="brand" href="/">Mini Gym</a>
             <nav class="menu" id="menu" aria-label="Glavni meni"><a href="/">Početna</a><a
                     href="/katalog/">Katalog</a><a href="/o-nama/" class="on" aria-current="page">O nama</a><a
@@ -41,9 +49,9 @@
                 <p>Na jednom mestu imamo priveske, umanjene sprave i tegove, ali i magnezijum za kada se vratiš pravim
                     kilažama.</p>
             </div>
-            <div class="mosaic reveal"><img src="/slike/poklon.jpg" alt="Poklon stalak sa pločicom" loading="lazy"><img
-                    src="/slike/tegovi-crni.jpg" alt="Crni mini tegovi" loading="lazy"><img src="/slike/strongest.jpg"
-                    alt="Privezak I’m the strongest" loading="lazy"><img src="/slike/hex.jpg" alt="Hex bučice u boji"
+            <div class="mosaic reveal"><img src="slike/poklon.jpg" alt="Poklon stalak sa pločicom" loading="lazy"><img
+                    src="slike/tegovi-crni.jpg" alt="Crni mini tegovi" loading="lazy"><img src="slike/strongest.jpg"
+                    alt="Privezak I’m the strongest" loading="lazy"><img src="slike/hex.jpg" alt="Hex bučice u boji"
                     loading="lazy"></div>
         </div>
     </section>
@@ -75,9 +83,9 @@
                 <p>Dobar su poklon treneru, ortaku sa treninga ili sebi, kao podsetnik na sledeći lični rekord.</p>
                 <p><a class="btn" href="/katalog/?k=mini">Pogledaj mini sprave</a></p>
             </div>
-            <div class="mosaic reveal"><img src="/slike/klupa.jpg" alt="Mini bench klupa" loading="lazy"><img
-                    src="/slike/stalak.jpg" alt="Mini stalak za šipku" loading="lazy"><img src="/slike/tegovi-boja.jpg"
-                    alt="Mini tegovi u boji" loading="lazy"><img src="/slike/tegovi-roze.jpg" alt="Roze mini tegovi"
+            <div class="mosaic reveal"><img src="slike/klupa.jpg" alt="Mini bench klupa" loading="lazy"><img
+                    src="slike/stalak.jpg" alt="Mini stalak za šipku" loading="lazy"><img src="slike/tegovi-boja.jpg"
+                    alt="Mini tegovi u boji" loading="lazy"><img src="slike/tegovi-roze.jpg" alt="Roze mini tegovi"
                     loading="lazy"></div>
         </div>
     </section>
@@ -150,8 +158,8 @@
         </div>
     </dialog>
 
-    <script src="/proizvodi.js"></script>
-    <script src="/app.js"></script>
+    <script src="proizvodi.js"></script>
+    <script src="app.js"></script>
 </body>
 
 </html>
