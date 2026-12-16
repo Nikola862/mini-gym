@@ -25,10 +25,43 @@ const PROIZVODI = [
       { naziv: "Sa metalnim tegovima", cena: 5000, slika: "slike/stalak.jpg" }
     ]
   },
-  { id: "sipka-stalak", naziv: "Mini šipka sa stalkom", kategorija: "mini", cena: null, slika: "slike/sipka-stalak.jpg" },
-  { id: "sipka-logo", naziv: "Mini šipka na Mini Gym postolju", kategorija: "mini", cena: null, slika: "slike/sipka-logo.jpg" },
-  { id: "poklon", naziv: "Poklon stalak „Najjačem prijatelju“", kategorija: "mini", cena: null, slika: "slike/poklon.jpg" },
-  { id: "tegovi-crni", naziv: "Set crnih mini tegova", kategorija: "mini", cena: null, slika: "slike/tegovi-crni.jpg" },
+  {
+    id: "sipka-stalak",
+    naziv: "Plastični squat rack sa plastičnim tegovima kao držač olovaka",
+    kategorija: "mini",
+    cena: 600,
+    slika: "slike/sipka-stalak.jpeg"
+  },
+  {
+    id: "sipka-logo",
+    naziv: "Mini šipka na Mini Gym postolju",
+    kategorija: "mini",
+    cena: 2500,
+    slika: "slike/sipka-logo.jpeg"
+  },
+  {
+    id: "poklon",
+    naziv: "Mini bench set sa gravurom po želji",
+    kategorija: "mini",
+    cena: 6000,
+    slika: "slike/poklon.jpeg",
+    gravura: true,
+    boje: [
+      { naziv: "Zlatna (žuta) pločica", kod: "#eab308", slika: "slike/poklon.jpeg" },
+      { naziv: "Siva pločica", kod: "#9aa3af", slika: "slike/poklon.jpeg" }
+    ]
+  },
+  {
+    id: "tegovi-crni",
+    naziv: "Mini barbell",
+    kategorija: "mini",
+    cena: 2500,
+    slika: "slike/tegovi-crni.jpeg",
+    slike: [
+      "slike/tegovi-crni.jpeg",
+      "slike/tegovi-crni-2.jpeg"
+    ]
+  },
   {
     id: "tegovi-boja",
     naziv: "Gumeni podmetači za čaše",

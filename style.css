@@ -2055,3 +2055,81 @@ dialog#product button {
     color: #fff !important;
     font-weight: 700 !important;
 }
+
+/* --- Stil prikaza cijena na karticama u katalogu --- */
+#grid .info .price {
+    color: var(--text) !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.01em;
+    margin-top: auto;
+}
+
+#grid li[data-prod-card^="magnezijum-"] .info .price,
+#grid li[data-prod-card="tecna-kreda-250"] .info .price {
+    color: var(--yellow) !important;
+    font-weight: 800 !important;
+    font-size: 1rem !important;
+}
+
+/* --- Strelice za više slika na kartici i u modalu + polje za gravuru --- */
+.media-wrap {
+    position: relative;
+}
+
+.media-arrows {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.media-arrows .img-arrow {
+    pointer-events: auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(13, 15, 19, 0.78);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.media-arrows .img-arrow:hover {
+    background: var(--yellow);
+    color: #14171d;
+    transform: none;
+    box-shadow: none;
+}
+
+.img-counter {
+    background: rgba(13, 15, 19, 0.78);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.gravura-box {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.gravura-box input {
+    padding: 7px 9px;
+    font-size: 12px;
+}

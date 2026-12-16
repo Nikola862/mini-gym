@@ -5,9 +5,35 @@ const byId = Object.fromEntries(PROIZVODI.map(p => [p.id, p]));
 const din = n => n.toLocaleString("sr-RS") + " din";
 const imgSrc = s => String(s || "").replace(/^\/+/, "");
 
-// Odabrana boja i odabrana varijanta po id-u proizvoda
+// Odabrana boja, varijanta, indeks slike u galeriji i tekst gravure po id-u proizvoda
 const selectedColor = {};
 const selectedVariant = {};
+const selectedImgIdx = {};
+const engravingText = {};
+
+function getGalleryImages(p, colorName, variantName) {
+  if (!p) return [];
+  const list = [];
+  const pushUnique = s => {
+    const clean = imgSrc(s);
+    if (clean && !list.includes(clean)) list.push(clean);
+  };
+
+  if (Array.isArray(p.slike) && p.slike.length) {
+    p.slike.forEach(pushUnique);
+  }
+  const v = getVariantObj(p, variantName ?? selectedVariant[p.id]);
+  if (v?.slika) pushUnique(v.slika);
+
+  const col = getColorObj(p, colorName ?? selectedColor[p.id]);
+  if (Array.isArray(p.boje) && p.boje.length && col?.slika) {
+    pushUnique(col.slika);
+    p.boje.forEach(b => pushUnique(b.slika));
+  }
+
+  pushUnique(p.slika);
+  return list;
+}
 
 PROIZVODI.forEach(p => {
   if (Array.isArray(p.boje) && p.boje.length) {
@@ -15,6 +41,10 @@ PROIZVODI.forEach(p => {
   }
   if (Array.isArray(p.varijante) && p.varijante.length) {
     selectedVariant[p.id] = p.varijante[0].naziv;
+  }
+  selectedImgIdx[p.id] = 0;
+  if (p.gravura) {
+    engravingText[p.id] = "";
   }
 });
 
@@ -45,19 +75,33 @@ function isPriceOnRequest(p, variantName) {
   return val == null;
 }
 
-function getProductImg(p, colorName, variantName) {
-  const col = getColorObj(p, colorName ?? selectedColor[p?.id]);
-  const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
-  if (Array.isArray(p?.boje) && p.boje.length && col?.slika) {
-    return imgSrc(col.slika);
+function getProductImg(p, colorName, variantName, forceIdx) {
+  if (!p) return "";
+  const gallery = getGalleryImages(p, colorName, variantName);
+  if (!gallery.length) return imgSrc(p.slika);
+
+  if (typeof forceIdx === "number") {
+    const idx = ((forceIdx % gallery.length) + gallery.length) % gallery.length;
+    selectedImgIdx[p.id] = idx;
+    return gallery[idx];
   }
-  if (v?.slika) {
-    return imgSrc(v.slika);
+
+  const col = getColorObj(p, colorName ?? selectedColor[p.id]);
+  if (colorName && Array.isArray(p.boje) && p.boje.length && col?.slika) {
+    const colSrc = imgSrc(col.slika);
+    const foundIdx = gallery.indexOf(colSrc);
+    if (foundIdx !== -1) {
+      selectedImgIdx[p.id] = foundIdx;
+      return colSrc;
+    }
   }
-  return imgSrc(p?.slika);
+
+  const curIdx = ((selectedImgIdx[p.id] || 0) % gallery.length + gallery.length) % gallery.length;
+  selectedImgIdx[p.id] = curIdx;
+  return gallery[curIdx];
 }
 
-// Korpa čuva količinu po ključu: id::Boja::Varijanta
+// Korpa čuva količinu po ključu: id::Boja::Varijanta::Gravura
 let cart = {};
 try {
   const saved = JSON.parse(localStorage.getItem("minigym-korpa")) || {};
@@ -72,16 +116,19 @@ const parseKey = key => {
   return {
     id: parts[0],
     color: parts[1] || null,
-    variant: parts[2] || null
+    variant: parts[2] || null,
+    engraving: parts[3] || ""
   };
 };
 
-const makeKey = (id, color, variant) => `${id}::${color || ""}::${variant || ""}`;
+const makeKey = (id, color, variant, engraving) =>
+  `${id}::${color || ""}::${variant || ""}::${(engraving || "").trim()}`;
 
-function displayName(p, color, variant) {
+function displayName(p, color, variant, engraving) {
   const extras = [];
   if (variant) extras.push(variant);
   if (color) extras.push(color);
+  if (engraving) extras.push(`gravura: "${engraving}"`);
   return extras.length ? `${p.naziv} (${extras.join(", ")})` : p.naziv;
 }
 
@@ -101,6 +148,20 @@ const observer = new IntersectionObserver(es => {
   });
 }, { threshold: .08 });
 document.documentElement.classList.add("js");
+
+function mediaArrowsMarkup(p, scope) {
+  const gallery = getGalleryImages(p);
+  if (gallery.length <= 1) return "";
+  const attrId = scope === "modal" ? "data-modal-slide-id" : "data-slide-id";
+  const attrDir = scope === "modal" ? "data-modal-slide-dir" : "data-slide-dir";
+  const idx = ((selectedImgIdx[p.id] || 0) % gallery.length + gallery.length) % gallery.length;
+  return `
+    <div class="media-arrows" aria-label="Promena slike za ${p.naziv}">
+      <button type="button" class="img-arrow img-prev" ${attrId}="${p.id}" ${attrDir}="-1" aria-label="Prethodna slika">‹</button>
+      <span class="img-counter">${idx + 1}/${gallery.length}</span>
+      <button type="button" class="img-arrow img-next" ${attrId}="${p.id}" ${attrDir}="1" aria-label="Sledeća slika">›</button>
+    </div>`;
+}
 
 function swatchesMarkup(p, activeColor, scope) {
   if (!Array.isArray(p.boje) || !p.boje.length) return "";
@@ -129,6 +190,17 @@ function variantsMarkup(p, activeVariant, scope) {
     </div>`;
 }
 
+function engravingMarkup(p, scope) {
+  if (!p.gravura) return "";
+  const val = esc(engravingText[p.id] || "");
+  const attrId = scope === "modal" ? "data-modal-gravura-id" : "data-gravura-id";
+  return `
+    <label class="gravura-box">
+      <span>Tekst gravure (PR, ime ili po želji)</span>
+      <input type="text" maxlength="45" placeholder="Npr. PR 140 kg / Marko" value="${val}" ${attrId}="${p.id}">
+    </label>`;
+}
+
 function renderGrid() {
   if (!$("#grid")) return;
   const q = plain($("#search").value.trim()), sort = $("#sort").value;
@@ -142,14 +214,18 @@ function renderGrid() {
     const src = getProductImg(p, activeColor, activeVariant);
     return `
       <li class="reveal" data-prod-card="${p.id}">
-        <button type="button" class="pic" data-view="${p.id}" aria-label="Uvećaj: ${p.naziv}">
-          <img src="${src}" alt="${displayName(p, activeColor, activeVariant)}">
-        </button>
+        <div class="media-wrap">
+          <button type="button" class="pic" data-view="${p.id}" aria-label="Uvećaj: ${p.naziv}">
+            <img src="${src}" alt="${displayName(p, activeColor, activeVariant, engravingText[p.id])}">
+          </button>
+          ${mediaArrowsMarkup(p, "card")}
+        </div>
         <div class="info">
           <h2>${p.naziv}</h2>
           <span class="price">${getActivePrice(p, activeVariant)}</span>
           ${variantsMarkup(p, activeVariant, "card")}
           ${swatchesMarkup(p, activeColor, "card")}
+          ${engravingMarkup(p, "card")}
           <button type="button" data-add="${p.id}">Dodaj u korpu</button>
         </div>
       </li>`;
@@ -195,6 +271,36 @@ function renderModalOptions(p) {
       colorBox.hidden = true;
     }
   }
+
+  let gravBox = $("#v-gravura");
+  const gravAnchor = colorBox && !colorBox.hidden ? colorBox : (varBox && !varBox.hidden ? varBox : $("#v-price"));
+  if (!gravBox && gravAnchor) {
+    gravBox = document.createElement("div");
+    gravBox.id = "v-gravura";
+    gravAnchor.insertAdjacentElement("afterend", gravBox);
+  }
+  if (gravBox) {
+    if (p.gravura) {
+      gravBox.hidden = false;
+      gravBox.innerHTML = engravingMarkup(p, "modal");
+    } else {
+      gravBox.innerHTML = "";
+      gravBox.hidden = true;
+    }
+  }
+
+  const vImg = $("#v-img");
+  if (vImg) {
+    let mArrows = $("#v-media-arrows");
+    if (!mArrows) {
+      mArrows = document.createElement("div");
+      mArrows.id = "v-media-arrows";
+      vImg.insertAdjacentElement("afterend", mArrows);
+    }
+    const arrowsHtml = mediaArrowsMarkup(p, "modal");
+    mArrows.innerHTML = arrowsHtml;
+    mArrows.hidden = !arrowsHtml;
+  }
 }
 
 function view(i) {
@@ -207,7 +313,7 @@ function view(i) {
   if (vImg) {
     vImg.removeAttribute("loading");
     vImg.src = getProductImg(p, activeColor, activeVariant);
-    vImg.alt = displayName(p, activeColor, activeVariant);
+    vImg.alt = displayName(p, activeColor, activeVariant, engravingText[p.id]);
   }
   if ($("#v-name")) $("#v-name").textContent = p.naziv;
   if ($("#v-price")) $("#v-price").textContent = getActivePrice(p, activeVariant);
@@ -251,13 +357,13 @@ function renderCart() {
   const lines = Object.entries(cart);
   $("#count").textContent = lines.reduce((s, [, q]) => s + q, 0);
   $("#items").innerHTML = lines.map(([key, q]) => {
-    const { id, color, variant } = parseKey(key);
+    const { id, color, variant, engraving } = parseKey(key);
     const p = byId[id];
     if (!p) return "";
     return `
       <div class="row">
         <img src="${getProductImg(p, color, variant)}" alt="">
-        <div>${displayName(p, color, variant)}<br><small>${getActivePrice(p, variant)}</small></div>
+        <div>${displayName(p, color, variant, engraving)}<br><small>${getActivePrice(p, variant)}</small></div>
         <div class="qty">
           <button type="button" data-step="-1" data-id="${key}" aria-label="Smanji količinu">−</button>
           <b>${q}</b>
@@ -279,13 +385,13 @@ function change(key, d) {
   renderCart();
 }
 
-function syncProductStateEverywhere(prodId) {
+function syncProductStateEverywhere(prodId, forceIdx) {
   const p = byId[prodId];
   if (!p) return;
   const activeColor = selectedColor[prodId] || null;
   const activeVariant = selectedVariant[prodId] || null;
-  const newSrc = getProductImg(p, activeColor, activeVariant);
-  const newAlt = displayName(p, activeColor, activeVariant);
+  const newSrc = getProductImg(p, activeColor, activeVariant, forceIdx);
+  const newAlt = displayName(p, activeColor, activeVariant, engravingText[prodId]);
   const newPrice = getActivePrice(p, activeVariant);
 
   const card = document.querySelector(`[data-prod-card="${CSS.escape(prodId)}"]`);
@@ -294,6 +400,11 @@ function syncProductStateEverywhere(prodId) {
     if (cImg) { cImg.src = newSrc; cImg.alt = newAlt; }
     const cPrice = card.querySelector(".price");
     if (cPrice) cPrice.textContent = newPrice;
+    const counter = card.querySelector(".img-counter");
+    const gallery = getGalleryImages(p, activeColor, activeVariant);
+    if (counter && gallery.length) {
+      counter.textContent = `${(selectedImgIdx[prodId] || 0) + 1}/${gallery.length}`;
+    }
     card.querySelectorAll("[data-swatch-color]").forEach(btn => {
       btn.setAttribute("aria-pressed", btn.dataset.swatchColor === activeColor);
     });
@@ -306,6 +417,11 @@ function syncProductStateEverywhere(prodId) {
     const vImg = $("#v-img");
     if (vImg) { vImg.src = newSrc; vImg.alt = newAlt; }
     if ($("#v-price")) $("#v-price").textContent = newPrice;
+    const mCounter = $("#v-media-arrows .img-counter");
+    const gallery = getGalleryImages(p, activeColor, activeVariant);
+    if (mCounter && gallery.length) {
+      mCounter.textContent = `${(selectedImgIdx[prodId] || 0) + 1}/${gallery.length}`;
+    }
     document.querySelectorAll("[data-modal-color]").forEach(btn => {
       btn.setAttribute("aria-pressed", btn.dataset.modalColor === activeColor);
     });
@@ -315,17 +431,42 @@ function syncProductStateEverywhere(prodId) {
   }
 }
 
+document.addEventListener("input", e => {
+  const inp = e.target;
+  if (inp.dataset.gravuraId) {
+    engravingText[inp.dataset.gravuraId] = inp.value;
+    const modalInp = document.querySelector(`[data-modal-gravura-id="${CSS.escape(inp.dataset.gravuraId)}"]`);
+    if (modalInp && modalInp !== inp) modalInp.value = inp.value;
+  } else if (inp.dataset.modalGravuraId) {
+    engravingText[inp.dataset.modalGravuraId] = inp.value;
+    const cardInp = document.querySelector(`[data-gravura-id="${CSS.escape(inp.dataset.modalGravuraId)}"]`);
+    if (cardInp && cardInp !== inp) cardInp.value = inp.value;
+  }
+});
+
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.slideDir) {
+    const prodId = b.dataset.slideId;
+    const nextIdx = (selectedImgIdx[prodId] || 0) + Number(b.dataset.slideDir);
+    syncProductStateEverywhere(prodId, nextIdx);
+    return;
+  }
+  if (b.dataset.modalSlideDir) {
+    const prodId = b.dataset.modalSlideId;
+    const nextIdx = (selectedImgIdx[prodId] || 0) + Number(b.dataset.modalSlideDir);
+    syncProductStateEverywhere(prodId, nextIdx);
+    return;
+  }
   if (b.dataset.swatchColor) {
     selectedColor[b.dataset.swatchId] = b.dataset.swatchColor;
-    syncProductStateEverywhere(b.dataset.swatchId);
+    syncProductStateEverywhere(b.dataset.swatchId, 0);
     return;
   }
   if (b.dataset.modalColor) {
     selectedColor[b.dataset.modalColorId] = b.dataset.modalColor;
-    syncProductStateEverywhere(b.dataset.modalColorId);
+    syncProductStateEverywhere(b.dataset.modalColorId, 0);
     return;
   }
   if (b.dataset.varName) {
@@ -348,7 +489,10 @@ document.addEventListener("click", e => {
     const variant = p && Array.isArray(p.varijante) && p.varijante.length
       ? (selectedVariant[prodId] || p.varijante[0].naziv)
       : null;
-    const key = makeKey(prodId, color, variant);
+    const gravInput = document.querySelector(`[data-modal-gravura-id="${CSS.escape(prodId)}"]`)
+      || document.querySelector(`[data-gravura-id="${CSS.escape(prodId)}"]`);
+    const grav = p?.gravura ? (gravInput ? gravInput.value.trim() : (engravingText[prodId] || "").trim()) : "";
+    const key = makeKey(prodId, color, variant, grav);
     fly(key, b);
     change(key, 1);
     const orig = b.textContent;
@@ -381,9 +525,9 @@ $("#order").addEventListener("submit", async e => {
   const f = Object.fromEntries(new FormData(e.target));
   if (f._honey) return;
   const list = Object.entries(cart).map(([key, q]) => {
-    const { id, color, variant } = parseKey(key);
+    const { id, color, variant, engraving } = parseKey(key);
     const p = byId[id];
-    return `${q} x ${displayName(p, color, variant)} (${getActivePrice(p, variant)})`;
+    return `${q} x ${displayName(p, color, variant, engraving)} (${getActivePrice(p, variant)})`;
   }).join("\n");
   const no = editing()?.no ?? newNo();
   const data = {
@@ -485,9 +629,9 @@ const orders = () => store.get(KEY, []);
 const editing = () => store.get(EDIT, null);
 const newNo = () => "MG-" + new Date().toISOString().slice(2, 10).replaceAll("-", "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 const itemsText = items => Object.entries(items).filter(([key]) => byId[parseKey(key).id]).map(([key, q]) => {
-  const { id, color, variant } = parseKey(key);
+  const { id, color, variant, engraving } = parseKey(key);
   const p = byId[id];
-  return `${q} x ${displayName(p, color, variant)} (${getActivePrice(p, variant)})`;
+  return `${q} x ${displayName(p, color, variant, engraving)} (${getActivePrice(p, variant)})`;
 }).join("\n");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
