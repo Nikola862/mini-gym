@@ -75,6 +75,10 @@ function isPriceOnRequest(p, variantName) {
   return val == null;
 }
 
+function priceClass(p, variantName) {
+  return isPriceOnRequest(p, variantName) ? "price is-request" : "price is-fixed";
+}
+
 function getProductImg(p, colorName, variantName, forceIdx) {
   if (!p) return "";
   const gallery = getGalleryImages(p, colorName, variantName);
@@ -168,12 +172,15 @@ function swatchesMarkup(p, activeColor, scope) {
   const attrId = scope === "modal" ? "data-modal-color-id" : "data-swatch-id";
   const attrCol = scope === "modal" ? "data-modal-color" : "data-swatch-color";
   return `
-    <div class="swatches" role="group" aria-label="Izbor boje za ${p.naziv}">
-      ${p.boje.map(b => `
-        <button type="button" class="swatch-btn" ${attrId}="${p.id}" ${attrCol}="${b.naziv}" aria-pressed="${b.naziv === activeColor}" title="${b.naziv}">
-          <span class="swatch-dot" style="background:${b.kod}"></span>
-          <span>${b.naziv}</span>
-        </button>`).join("")}
+    <div class="opt-group">
+      <span class="opt-label">${p.gravura ? "Boja pločice" : "Boja"}</span>
+      <div class="swatches" role="group" aria-label="Izbor boje za ${p.naziv}">
+        ${p.boje.map(b => `
+          <button type="button" class="swatch-btn" ${attrId}="${p.id}" ${attrCol}="${b.naziv}" aria-pressed="${b.naziv === activeColor}" title="${b.naziv}">
+            <span class="swatch-dot" style="background:${b.kod}"></span>
+            <span>${b.naziv}</span>
+          </button>`).join("")}
+      </div>
     </div>`;
 }
 
@@ -182,11 +189,14 @@ function variantsMarkup(p, activeVariant, scope) {
   const attrId = scope === "modal" ? "data-modal-var-id" : "data-var-id";
   const attrVal = scope === "modal" ? "data-modal-var" : "data-var-name";
   return `
-    <div class="variants" role="group" aria-label="Izbor opcije za ${p.naziv}">
-      ${p.varijante.map(v => `
-        <button type="button" class="var-btn" ${attrId}="${p.id}" ${attrVal}="${v.naziv}" aria-pressed="${v.naziv === activeVariant}">
-          ${v.naziv} (${din(v.cena)})
-        </button>`).join("")}
+    <div class="opt-group">
+      <span class="opt-label">Varijanta</span>
+      <div class="variants" role="group" aria-label="Izbor opcije za ${p.naziv}">
+        ${p.varijante.map(v => `
+          <button type="button" class="var-btn" ${attrId}="${p.id}" ${attrVal}="${v.naziv}" aria-pressed="${v.naziv === activeVariant}">
+            ${v.naziv} (${din(v.cena)})
+          </button>`).join("")}
+      </div>
     </div>`;
 }
 
@@ -196,7 +206,7 @@ function engravingMarkup(p, scope) {
   const attrId = scope === "modal" ? "data-modal-gravura-id" : "data-gravura-id";
   return `
     <label class="gravura-box">
-      <span>Tekst gravure (PR, ime ili po želji)</span>
+      <span class="opt-label">Tekst gravure (PR, ime ili po želji)</span>
       <input type="text" maxlength="45" placeholder="Npr. PR 140 kg / Marko" value="${val}" ${attrId}="${p.id}">
     </label>`;
 }
@@ -221,12 +231,16 @@ function renderGrid() {
           ${mediaArrowsMarkup(p, "card")}
         </div>
         <div class="info">
-          <h2>${p.naziv}</h2>
-          <span class="price">${getActivePrice(p, activeVariant)}</span>
-          ${variantsMarkup(p, activeVariant, "card")}
-          ${swatchesMarkup(p, activeColor, "card")}
-          ${engravingMarkup(p, "card")}
-          <button type="button" data-add="${p.id}">Dodaj u korpu</button>
+          <div class="prod-head">
+            <h2>${p.naziv}</h2>
+            <span class="${priceClass(p, activeVariant)}">${getActivePrice(p, activeVariant)}</span>
+          </div>
+          <div class="prod-opts">
+            ${variantsMarkup(p, activeVariant, "card")}
+            ${swatchesMarkup(p, activeColor, "card")}
+            ${engravingMarkup(p, "card")}
+          </div>
+          <button type="button" class="add-btn" data-add="${p.id}">Dodaj u korpu</button>
         </div>
       </li>`;
   }).join("");
@@ -316,7 +330,10 @@ function view(i) {
     vImg.alt = displayName(p, activeColor, activeVariant, engravingText[p.id]);
   }
   if ($("#v-name")) $("#v-name").textContent = p.naziv;
-  if ($("#v-price")) $("#v-price").textContent = getActivePrice(p, activeVariant);
+  if ($("#v-price")) {
+    $("#v-price").textContent = getActivePrice(p, activeVariant);
+    $("#v-price").className = priceClass(p, activeVariant);
+  }
   if ($("#v-add")) $("#v-add").dataset.add = p.id;
   renderModalOptions(p);
   if ($("#product") && !$("#product").open) $("#product").showModal();
@@ -363,7 +380,7 @@ function renderCart() {
     return `
       <div class="row">
         <img src="${getProductImg(p, color, variant)}" alt="">
-        <div>${displayName(p, color, variant, engraving)}<br><small class="price">${getActivePrice(p, variant)}</small></div>
+        <div>${displayName(p, color, variant, engraving)}<br><small class="${priceClass(p, variant)}">${getActivePrice(p, variant)}</small></div>
         <div class="qty">
           <button type="button" data-step="-1" data-id="${key}" aria-label="Smanji količinu">−</button>
           <b>${q}</b>
@@ -393,13 +410,14 @@ function syncProductStateEverywhere(prodId, forceIdx) {
   const newSrc = getProductImg(p, activeColor, activeVariant, forceIdx);
   const newAlt = displayName(p, activeColor, activeVariant, engravingText[prodId]);
   const newPrice = getActivePrice(p, activeVariant);
+  const newPriceCls = priceClass(p, activeVariant);
 
   const card = document.querySelector(`[data-prod-card="${CSS.escape(prodId)}"]`);
   if (card) {
     const cImg = card.querySelector("img");
     if (cImg) { cImg.src = newSrc; cImg.alt = newAlt; }
     const cPrice = card.querySelector(".price");
-    if (cPrice) cPrice.textContent = newPrice;
+    if (cPrice) { cPrice.textContent = newPrice; cPrice.className = newPriceCls; }
     const counter = card.querySelector(".img-counter");
     const gallery = getGalleryImages(p, activeColor, activeVariant);
     if (counter && gallery.length) {
@@ -416,7 +434,7 @@ function syncProductStateEverywhere(prodId, forceIdx) {
   if ($("#v-add")?.dataset.add === prodId) {
     const vImg = $("#v-img");
     if (vImg) { vImg.src = newSrc; vImg.alt = newAlt; }
-    if ($("#v-price")) $("#v-price").textContent = newPrice;
+    if ($("#v-price")) { $("#v-price").textContent = newPrice; $("#v-price").className = newPriceCls; }
     const mCounter = $("#v-media-arrows .img-counter");
     const gallery = getGalleryImages(p, activeColor, activeVariant);
     if (mCounter && gallery.length) {
@@ -724,7 +742,7 @@ syncEditing();
 
 const featured = $("#featured");
 if (featured) featured.innerHTML = ["klupa", "tegovi-boja", "gym-rat", "girje", "poklon", "hex", "srce", "magnezijum-tecni"].map(id => byId[id]).filter(Boolean).map(p => `
-  <li class="reveal"><img src="${imgSrc(p.slika)}" alt="${p.naziv}" loading="lazy"><div class="info"><h3>${p.naziv}</h3><span class="price">${getActivePrice(p)}</span><button type="button" data-add="${p.id}">Dodaj u korpu</button></div></li>`).join("");
+  <li class="reveal"><img src="${imgSrc(p.slika)}" alt="${p.naziv}" loading="lazy"><div class="info"><div class="prod-head"><h3>${p.naziv}</h3><span class="${priceClass(p)}">${getActivePrice(p)}</span></div><button type="button" class="add-btn" data-add="${p.id}">Dodaj u korpu</button></div></li>`).join("");
 renderGrid();
 renderCart();
 document.querySelectorAll(".reveal:not(#grid .reveal)").forEach(x => observer.observe(x));
