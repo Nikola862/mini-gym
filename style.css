@@ -2027,3 +2027,31 @@ dialog#product button {
         font-size: 19px !important;
     }
 }
+
+.variants {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: 2px 0 !important;
+}
+
+.var-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--card2) !important;
+    color: var(--text) !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.var-btn[aria-pressed="true"] {
+    border-color: var(--yellow) !important;
+    background: rgba(255, 198, 26, 0.16) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+}

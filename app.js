@@ -3,14 +3,18 @@ const EMAIL = "stefanmilic77@gmail.com";
 const $ = s => document.querySelector(s);
 const byId = Object.fromEntries(PROIZVODI.map(p => [p.id, p]));
 const din = n => n.toLocaleString("sr-RS") + " din";
-const price = p => p.cena == null ? "Cena na upit" : din(p.cena);
 const imgSrc = s => String(s || "").replace(/^\/+/, "");
 
-// Čuva odabranu boju po id-u proizvoda (podrazumevano prva boja iz p.boje ako postoji)
+// Odabrana boja i odabrana varijanta po id-u proizvoda
 const selectedColor = {};
+const selectedVariant = {};
+
 PROIZVODI.forEach(p => {
   if (Array.isArray(p.boje) && p.boje.length) {
     selectedColor[p.id] = p.boje[0].naziv;
+  }
+  if (Array.isArray(p.varijante) && p.varijante.length) {
+    selectedVariant[p.id] = p.varijante[0].naziv;
   }
 });
 
@@ -19,27 +23,67 @@ function getColorObj(p, colorName) {
   return p.boje.find(b => b.naziv === colorName) || p.boje[0];
 }
 
-function getProductImg(p, colorName) {
-  const col = getColorObj(p, colorName || selectedColor[p?.id]);
-  return imgSrc(col?.slika || p?.slika);
+function getVariantObj(p, variantName) {
+  if (!p || !Array.isArray(p.varijante) || !p.varijante.length) return null;
+  return p.varijante.find(v => v.naziv === variantName) || p.varijante[0];
 }
 
-// Korpa čuva količinu po ključu: id ili id + "::Boja"
+function getActivePrice(p, variantName) {
+  const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
+  const val = v ? v.cena : p?.cena;
+  return val == null ? "Cena na upit" : din(val);
+}
+
+function getRawPrice(p, variantName) {
+  const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
+  return v ? (v.cena || 0) : (p?.cena || 0);
+}
+
+function isPriceOnRequest(p, variantName) {
+  const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
+  const val = v ? v.cena : p?.cena;
+  return val == null;
+}
+
+function getProductImg(p, colorName, variantName) {
+  const col = getColorObj(p, colorName ?? selectedColor[p?.id]);
+  const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
+  if (Array.isArray(p?.boje) && p.boje.length && col?.slika) {
+    return imgSrc(col.slika);
+  }
+  if (v?.slika) {
+    return imgSrc(v.slika);
+  }
+  return imgSrc(p?.slika);
+}
+
+// Korpa čuva količinu po ključu: id::Boja::Varijanta
 let cart = {};
 try {
   const saved = JSON.parse(localStorage.getItem("minigym-korpa")) || {};
   for (const [key, q] of Object.entries(saved)) {
-    const [id] = key.split("::");
+    const [id] = String(key).split("::");
     if (byId[id] && q > 0) cart[key] = q;
   }
 } catch (e) { }
 
 const parseKey = key => {
-  const [id, color] = String(key).split("::");
-  return { id, color: color || null };
+  const parts = String(key).split("::");
+  return {
+    id: parts[0],
+    color: parts[1] || null,
+    variant: parts[2] || null
+  };
 };
-const makeKey = (id, color) => color ? `${id}::${color}` : id;
-const displayName = (p, color) => color ? `${p.naziv} (${color})` : p.naziv;
+
+const makeKey = (id, color, variant) => `${id}::${color || ""}::${variant || ""}`;
+
+function displayName(p, color, variant) {
+  const extras = [];
+  if (variant) extras.push(variant);
+  if (color) extras.push(color);
+  return extras.length ? `${p.naziv} (${extras.join(", ")})` : p.naziv;
+}
 
 const plain = s => s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,33 +102,54 @@ const observer = new IntersectionObserver(es => {
 }, { threshold: .08 });
 document.documentElement.classList.add("js");
 
+function swatchesMarkup(p, activeColor, scope) {
+  if (!Array.isArray(p.boje) || !p.boje.length) return "";
+  const attrId = scope === "modal" ? "data-modal-color-id" : "data-swatch-id";
+  const attrCol = scope === "modal" ? "data-modal-color" : "data-swatch-color";
+  return `
+    <div class="swatches" role="group" aria-label="Izbor boje za ${p.naziv}">
+      ${p.boje.map(b => `
+        <button type="button" class="swatch-btn" ${attrId}="${p.id}" ${attrCol}="${b.naziv}" aria-pressed="${b.naziv === activeColor}" title="${b.naziv}">
+          <span class="swatch-dot" style="background:${b.kod}"></span>
+          <span>${b.naziv}</span>
+        </button>`).join("")}
+    </div>`;
+}
+
+function variantsMarkup(p, activeVariant, scope) {
+  if (!Array.isArray(p.varijante) || !p.varijante.length) return "";
+  const attrId = scope === "modal" ? "data-modal-var-id" : "data-var-id";
+  const attrVal = scope === "modal" ? "data-modal-var" : "data-var-name";
+  return `
+    <div class="variants" role="group" aria-label="Izbor opcije za ${p.naziv}">
+      ${p.varijante.map(v => `
+        <button type="button" class="var-btn" ${attrId}="${p.id}" ${attrVal}="${v.naziv}" aria-pressed="${v.naziv === activeVariant}">
+          ${v.naziv} (${din(v.cena)})
+        </button>`).join("")}
+    </div>`;
+}
+
 function renderGrid() {
   if (!$("#grid")) return;
   const q = plain($("#search").value.trim()), sort = $("#sort").value;
   shown = PROIZVODI.filter(p => (category === "sve" || p.kategorija === category) && plain(p.naziv).includes(q));
   if (sort === "az") shown.sort((a, b) => a.naziv.localeCompare(b.naziv, "sr-Latn"));
-  if (sort === "up") shown.sort((a, b) => (a.cena ?? Infinity) - (b.cena ?? Infinity));
-  if (sort === "down") shown.sort((a, b) => (b.cena ?? -1) - (a.cena ?? -1));
+  if (sort === "up") shown.sort((a, b) => (getRawPrice(a) || Infinity) - (getRawPrice(b) || Infinity));
+  if (sort === "down") shown.sort((a, b) => (getRawPrice(b) || -1) - (getRawPrice(a) || -1));
   $("#grid").innerHTML = shown.map(p => {
     const activeColor = selectedColor[p.id] || null;
-    const src = getProductImg(p, activeColor);
-    const swatchesHtml = Array.isArray(p.boje) && p.boje.length ? `
-      <div class="swatches" role="group" aria-label="Izbor boje za ${p.naziv}">
-        ${p.boje.map(b => `
-          <button type="button" class="swatch-btn" data-swatch-id="${p.id}" data-swatch-color="${b.naziv}" aria-pressed="${b.naziv === activeColor}" title="${b.naziv}">
-            <span class="swatch-dot" style="background:${b.kod}"></span>
-            <span>${b.naziv}</span>
-          </button>`).join("")}
-      </div>` : "";
+    const activeVariant = selectedVariant[p.id] || null;
+    const src = getProductImg(p, activeColor, activeVariant);
     return `
       <li class="reveal" data-prod-card="${p.id}">
         <button type="button" class="pic" data-view="${p.id}" aria-label="Uvećaj: ${p.naziv}">
-          <img src="${src}" alt="${displayName(p, activeColor)}">
+          <img src="${src}" alt="${displayName(p, activeColor, activeVariant)}">
         </button>
         <div class="info">
           <h2>${p.naziv}</h2>
-          <span class="price">${price(p)}</span>
-          ${swatchesHtml}
+          <span class="price">${getActivePrice(p, activeVariant)}</span>
+          ${variantsMarkup(p, activeVariant, "card")}
+          ${swatchesMarkup(p, activeColor, "card")}
           <button type="button" data-add="${p.id}">Dodaj u korpu</button>
         </div>
       </li>`;
@@ -93,28 +158,43 @@ function renderGrid() {
   $("#none").hidden = shown.length > 0;
 }
 
-function renderModalColors(p) {
-  let box = $("#v-colors");
-  if (!box && $("#v-price")) {
-    box = document.createElement("div");
-    box.id = "v-colors";
-    $("#v-price").insertAdjacentElement("afterend", box);
+function renderModalOptions(p) {
+  let varBox = $("#v-variants");
+  if (!varBox && $("#v-price")) {
+    varBox = document.createElement("div");
+    varBox.id = "v-variants";
+    $("#v-price").insertAdjacentElement("afterend", varBox);
   }
-  if (!box) return;
-  if (!Array.isArray(p.boje) || !p.boje.length) {
-    box.innerHTML = "";
-    box.hidden = true;
-    return;
+  if (varBox) {
+    if (Array.isArray(p.varijante) && p.varijante.length) {
+      const activeVariant = selectedVariant[p.id] || p.varijante[0].naziv;
+      selectedVariant[p.id] = activeVariant;
+      varBox.hidden = false;
+      varBox.innerHTML = variantsMarkup(p, activeVariant, "modal");
+    } else {
+      varBox.innerHTML = "";
+      varBox.hidden = true;
+    }
   }
-  const activeColor = selectedColor[p.id] || p.boje[0].naziv;
-  selectedColor[p.id] = activeColor;
-  box.hidden = false;
-  box.className = "swatches";
-  box.innerHTML = p.boje.map(b => `
-    <button type="button" class="swatch-btn" data-modal-color-id="${p.id}" data-modal-color="${b.naziv}" aria-pressed="${b.naziv === activeColor}" title="${b.naziv}">
-      <span class="swatch-dot" style="background:${b.kod}"></span>
-      <span>${b.naziv}</span>
-    </button>`).join("");
+
+  let colorBox = $("#v-colors");
+  const anchor = varBox && !varBox.hidden ? varBox : $("#v-price");
+  if (!colorBox && anchor) {
+    colorBox = document.createElement("div");
+    colorBox.id = "v-colors";
+    anchor.insertAdjacentElement("afterend", colorBox);
+  }
+  if (colorBox) {
+    if (Array.isArray(p.boje) && p.boje.length) {
+      const activeColor = selectedColor[p.id] || p.boje[0].naziv;
+      selectedColor[p.id] = activeColor;
+      colorBox.hidden = false;
+      colorBox.innerHTML = swatchesMarkup(p, activeColor, "modal");
+    } else {
+      colorBox.innerHTML = "";
+      colorBox.hidden = true;
+    }
+  }
 }
 
 function view(i) {
@@ -122,28 +202,29 @@ function view(i) {
   current = (i + shown.length) % shown.length;
   const p = shown[current];
   const activeColor = selectedColor[p.id] || (p.boje && p.boje[0]?.naziv) || null;
+  const activeVariant = selectedVariant[p.id] || (p.varijante && p.varijante[0]?.naziv) || null;
   const vImg = $("#v-img");
   if (vImg) {
     vImg.removeAttribute("loading");
-    vImg.src = getProductImg(p, activeColor);
-    vImg.alt = displayName(p, activeColor);
+    vImg.src = getProductImg(p, activeColor, activeVariant);
+    vImg.alt = displayName(p, activeColor, activeVariant);
   }
   if ($("#v-name")) $("#v-name").textContent = p.naziv;
-  if ($("#v-price")) $("#v-price").textContent = price(p);
+  if ($("#v-price")) $("#v-price").textContent = getActivePrice(p, activeVariant);
   if ($("#v-add")) $("#v-add").dataset.add = p.id;
-  renderModalColors(p);
+  renderModalOptions(p);
   if ($("#product") && !$("#product").open) $("#product").showModal();
 }
 
 function fly(key, from) {
-  const { id, color } = parseKey(key);
+  const { id, color, variant } = parseKey(key);
   const p = byId[id];
   if (!p) return;
   const badge = $("#open");
   const done = () => { badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump"); };
   if (still || !from || from.closest("dialog")) return done();
   const a = from.getBoundingClientRect(), b = badge.getBoundingClientRect();
-  const img = Object.assign(new Image(), { src: getProductImg(p, color), className: "fly", alt: "" });
+  const img = Object.assign(new Image(), { src: getProductImg(p, color, variant), className: "fly", alt: "" });
   img.style.left = a.left + a.width / 2 - 40 + "px"; img.style.top = a.top - 40 + "px";
   document.body.append(img);
   img.animate([{}, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top - a.top + 20}px) scale(.2)`, opacity: .4 }],
@@ -154,11 +235,15 @@ function totalText() {
   const lines = Object.entries(cart);
   if (!lines.length) return "";
   const sum = lines.reduce((s, [key, q]) => {
-    const { id } = parseKey(key);
-    return s + ((byId[id]?.cena) || 0) * q;
+    const { id, variant } = parseKey(key);
+    return s + getRawPrice(byId[id], variant) * q;
   }, 0);
-  if (lines.some(([key]) => byId[parseKey(key).id]?.cena == null))
+  if (lines.some(([key]) => {
+    const { id, variant } = parseKey(key);
+    return isPriceOnRequest(byId[id], variant);
+  })) {
     return sum ? `Ukupno: ${din(sum)} + proizvodi sa cenom na upit` : "Cenu potvrđujemo pre slanja";
+  }
   return `Ukupno: ${din(sum)} (bez dostave)`;
 }
 
@@ -166,13 +251,13 @@ function renderCart() {
   const lines = Object.entries(cart);
   $("#count").textContent = lines.reduce((s, [, q]) => s + q, 0);
   $("#items").innerHTML = lines.map(([key, q]) => {
-    const { id, color } = parseKey(key);
+    const { id, color, variant } = parseKey(key);
     const p = byId[id];
     if (!p) return "";
     return `
       <div class="row">
-        <img src="${getProductImg(p, color)}" alt="">
-        <div>${displayName(p, color)}<br><small>${price(p)}</small></div>
+        <img src="${getProductImg(p, color, variant)}" alt="">
+        <div>${displayName(p, color, variant)}<br><small>${getActivePrice(p, variant)}</small></div>
         <div class="qty">
           <button type="button" data-step="-1" data-id="${key}" aria-label="Smanji količinu">−</button>
           <b>${q}</b>
@@ -194,29 +279,38 @@ function change(key, d) {
   renderCart();
 }
 
-function selectColorEverywhere(prodId, colorName) {
+function syncProductStateEverywhere(prodId) {
   const p = byId[prodId];
   if (!p) return;
-  selectedColor[prodId] = colorName;
-  const newSrc = getProductImg(p, colorName);
-  const newAlt = displayName(p, colorName);
+  const activeColor = selectedColor[prodId] || null;
+  const activeVariant = selectedVariant[prodId] || null;
+  const newSrc = getProductImg(p, activeColor, activeVariant);
+  const newAlt = displayName(p, activeColor, activeVariant);
+  const newPrice = getActivePrice(p, activeVariant);
 
-  // Ažuriraj karticu u gridu
   const card = document.querySelector(`[data-prod-card="${CSS.escape(prodId)}"]`);
   if (card) {
     const cImg = card.querySelector("img");
     if (cImg) { cImg.src = newSrc; cImg.alt = newAlt; }
+    const cPrice = card.querySelector(".price");
+    if (cPrice) cPrice.textContent = newPrice;
     card.querySelectorAll("[data-swatch-color]").forEach(btn => {
-      btn.setAttribute("aria-pressed", btn.dataset.swatchColor === colorName);
+      btn.setAttribute("aria-pressed", btn.dataset.swatchColor === activeColor);
+    });
+    card.querySelectorAll("[data-var-name]").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.dataset.varName === activeVariant);
     });
   }
 
-  // Ažuriraj modal ako je otvoren isti proizvod
   if ($("#v-add")?.dataset.add === prodId) {
     const vImg = $("#v-img");
     if (vImg) { vImg.src = newSrc; vImg.alt = newAlt; }
+    if ($("#v-price")) $("#v-price").textContent = newPrice;
     document.querySelectorAll("[data-modal-color]").forEach(btn => {
-      btn.setAttribute("aria-pressed", btn.dataset.modalColor === colorName);
+      btn.setAttribute("aria-pressed", btn.dataset.modalColor === activeColor);
+    });
+    document.querySelectorAll("[data-modal-var]").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.dataset.modalVar === activeVariant);
     });
   }
 }
@@ -225,11 +319,23 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.swatchColor) {
-    selectColorEverywhere(b.dataset.swatchId, b.dataset.swatchColor);
+    selectedColor[b.dataset.swatchId] = b.dataset.swatchColor;
+    syncProductStateEverywhere(b.dataset.swatchId);
     return;
   }
   if (b.dataset.modalColor) {
-    selectColorEverywhere(b.dataset.modalColorId, b.dataset.modalColor);
+    selectedColor[b.dataset.modalColorId] = b.dataset.modalColor;
+    syncProductStateEverywhere(b.dataset.modalColorId);
+    return;
+  }
+  if (b.dataset.varName) {
+    selectedVariant[b.dataset.varId] = b.dataset.varName;
+    syncProductStateEverywhere(b.dataset.varId);
+    return;
+  }
+  if (b.dataset.modalVar) {
+    selectedVariant[b.dataset.modalVarId] = b.dataset.modalVar;
+    syncProductStateEverywhere(b.dataset.modalVarId);
     return;
   }
   if (b.dataset.view) view(shown.findIndex(p => p.id === b.dataset.view));
@@ -239,7 +345,10 @@ document.addEventListener("click", e => {
     const color = p && Array.isArray(p.boje) && p.boje.length
       ? (selectedColor[prodId] || p.boje[0].naziv)
       : null;
-    const key = makeKey(prodId, color);
+    const variant = p && Array.isArray(p.varijante) && p.varijante.length
+      ? (selectedVariant[prodId] || p.varijante[0].naziv)
+      : null;
+    const key = makeKey(prodId, color, variant);
     fly(key, b);
     change(key, 1);
     const orig = b.textContent;
@@ -272,9 +381,9 @@ $("#order").addEventListener("submit", async e => {
   const f = Object.fromEntries(new FormData(e.target));
   if (f._honey) return;
   const list = Object.entries(cart).map(([key, q]) => {
-    const { id, color } = parseKey(key);
+    const { id, color, variant } = parseKey(key);
     const p = byId[id];
-    return `${q} x ${displayName(p, color)} (${price(p)})`;
+    return `${q} x ${displayName(p, color, variant)} (${getActivePrice(p, variant)})`;
   }).join("\n");
   const no = editing()?.no ?? newNo();
   const data = {
@@ -303,7 +412,9 @@ $("#order").addEventListener("submit", async e => {
   btn.disabled = false; syncEditing();
 });
 
-if (!PROIZVODI.some(p => p.cena != null)) document.querySelectorAll('[value=up],[value=down]').forEach(o => o.remove());
+if (!PROIZVODI.some(p => p.cena != null || (Array.isArray(p.varijante) && p.varijante.some(v => v.cena != null)))) {
+  document.querySelectorAll('[value=up],[value=down]').forEach(o => o.remove());
+}
 on("#search", "input", renderGrid);
 on("#sort", "change", renderGrid);
 on("#v-close", "click", () => $("#product").close());
@@ -374,9 +485,9 @@ const orders = () => store.get(KEY, []);
 const editing = () => store.get(EDIT, null);
 const newNo = () => "MG-" + new Date().toISOString().slice(2, 10).replaceAll("-", "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 const itemsText = items => Object.entries(items).filter(([key]) => byId[parseKey(key).id]).map(([key, q]) => {
-  const { id, color } = parseKey(key);
+  const { id, color, variant } = parseKey(key);
   const p = byId[id];
-  return `${q} x ${displayName(p, color)} (${price(p)})`;
+  return `${q} x ${displayName(p, color, variant)} (${getActivePrice(p, variant)})`;
 }).join("\n");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -469,7 +580,7 @@ syncEditing();
 
 const featured = $("#featured");
 if (featured) featured.innerHTML = ["klupa", "tegovi-boja", "gym-rat", "girje", "poklon", "hex", "srce", "magnezijum-tecni"].map(id => byId[id]).filter(Boolean).map(p => `
-  <li class="reveal"><img src="${imgSrc(p.slika)}" alt="${p.naziv}" loading="lazy"><div class="info"><h3>${p.naziv}</h3><span class="price">${price(p)}</span><button type="button" data-add="${p.id}">Dodaj u korpu</button></div></li>`).join("");
+  <li class="reveal"><img src="${imgSrc(p.slika)}" alt="${p.naziv}" loading="lazy"><div class="info"><h3>${p.naziv}</h3><span class="price">${getActivePrice(p)}</span><button type="button" data-add="${p.id}">Dodaj u korpu</button></div></li>`).join("");
 renderGrid();
 renderCart();
 document.querySelectorAll(".reveal:not(#grid .reveal)").forEach(x => observer.observe(x));

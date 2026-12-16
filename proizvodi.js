@@ -3,23 +3,56 @@
 // Dok je null, na sajtu piše "Cena na upit".
 // Novi proizvod: dodajte sliku u folder "slike" i kopirajte jedan red.
 const PROIZVODI = [
-  { id: "klupa", naziv: "Mini bench klupa", kategorija: "mini", cena: null, slika: "slike/klupa.jpg" },
-  { id: "stalak", naziv: "Mini stalak za šipku", kategorija: "mini", cena: null, slika: "slike/stalak.jpg" },
+  {
+    id: "klupa",
+    naziv: "Mini bench press klupa",
+    kategorija: "mini",
+    cena: 3500,
+    slika: "slike/klupa.jpg",
+    varijante: [
+      { naziv: "Samo klupa", cena: 3500, slika: "slike/klupa.jpg" },
+      { naziv: "Klupa + metalni tegovi i šipka", cena: 5000, slika: "slike/klupa.jpg" }
+    ]
+  },
+  {
+    id: "stalak",
+    naziv: "Squat rack",
+    kategorija: "mini",
+    cena: 3500,
+    slika: "slike/stalak.jpg",
+    varijante: [
+      { naziv: "Bez tegova", cena: 3500, slika: "slike/stalak.jpg" },
+      { naziv: "Sa metalnim tegovima", cena: 5000, slika: "slike/stalak.jpg" }
+    ]
+  },
   { id: "sipka-stalak", naziv: "Mini šipka sa stalkom", kategorija: "mini", cena: null, slika: "slike/sipka-stalak.jpg" },
   { id: "sipka-logo", naziv: "Mini šipka na Mini Gym postolju", kategorija: "mini", cena: null, slika: "slike/sipka-logo.jpg" },
   { id: "poklon", naziv: "Poklon stalak „Najjačem prijatelju“", kategorija: "mini", cena: null, slika: "slike/poklon.jpg" },
   { id: "tegovi-crni", naziv: "Set crnih mini tegova", kategorija: "mini", cena: null, slika: "slike/tegovi-crni.jpg" },
-  { id: "tegovi-boja", naziv: "Mini tegovi u boji", kategorija: "mini", cena: null, slika: "slike/tegovi-boja.jpg" },
-  { id: "tegovi-roze", naziv: "Roze mini tegovi sa držačem", kategorija: "mini", cena: null, slika: "slike/tegovi-roze.jpg" },
-  { id: "gym-plocica", naziv: "Privezak GYM pločica", kategorija: "privesci", cena: null, slika: "slike/gym-plocica.jpg" },
-  { id: "dizac", naziv: "Privezak dizač sa šipkom", kategorija: "privesci", cena: null, slika: "slike/dizac.jpg" },
-  { id: "bodibilder", naziv: "Privezak bodibilder", kategorija: "privesci", cena: null, slika: "slike/bodibilder.jpg" },
-  { id: "saka", naziv: "Privezak šaka sa tegom", kategorija: "privesci", cena: null, slika: "slike/saka.jpg" },
-  { id: "strongest", naziv: "Privezak „I’m the strongest“", kategorija: "privesci", cena: null, slika: "slike/strongest.jpg" },
+  {
+    id: "tegovi-boja",
+    naziv: "Gumeni podmetači za čaše",
+    kategorija: "mini",
+    cena: 150,
+    slika: "slike/tegovi-boja.jpg",
+    boje: [
+      { naziv: "Višebojno (osnovna)", kod: "#d61f2c", slika: "slike/tegovi-boja.jpg" },
+      { naziv: "Crvena", kod: "#d92626", slika: "slike/tegovi-boja.jpg" },
+      { naziv: "Plava", kod: "#1d5fd6", slika: "slike/tegovi-boja.jpg" },
+      { naziv: "Žuta", kod: "#eab308", slika: "slike/tegovi-boja.jpg" },
+      { naziv: "Zelena", kod: "#1e8e3e", slika: "slike/tegovi-boja.jpg" }
+    ]
+  },
+  { id: "tegovi-roze", naziv: "Plastični podmetači za čaše sa postoljem", kategorija: "mini", cena: 600, slika: "slike/tegovi-roze.jpg" },
+  { id: "gym-plocica", naziv: "Privezak GYM pločica", kategorija: "privesci", cena: 350, slika: "slike/gym-plocica.jpg" },
+  { id: "dizac", naziv: "Privezak dizač sa šipkom", kategorija: "privesci", cena: 350, slika: "slike/dizac.jpg" },
+  { id: "bodibilder", naziv: "Privezak bodibilder", kategorija: "privesci", cena: 350, slika: "slike/bodibilder.jpg" },
+  { id: "saka", naziv: "Privezak šaka sa tegom", kategorija: "privesci", cena: 350, slika: "slike/saka.jpg" },
+  { id: "strongest", naziv: "Privezak „I’m the strongest“", kategorija: "privesci", cena: 350, slika: "slike/strongest.jpg" },
   { id: "disk-metal", naziv: "Privezak metalni disk", kategorija: "privesci", cena: null, slika: "slike/disk-metal.jpg" },
   { id: "gym-rat", naziv: "Privezak Gym Rat", kategorija: "privesci", cena: null, slika: "slike/gym-rat.jpg" },
-  { id: "bucice", naziv: "Privezak dve bučice", kategorija: "privesci", cena: null, slika: "slike/bucice.jpg" },
-  { id: "disk-bucica", naziv: "Privezak disk i bučica", kategorija: "privesci", cena: null, slika: "slike/disk-bucica.jpg" },
+  { id: "bucice", naziv: "Privezak dve bučice", kategorija: "privesci", cena: 350, slika: "slike/bucice.jpg" },
+  { id: "disk-bucica", naziv: "Privezak disk i bučica", kategorija: "privesci", cena: 350, slika: "slike/disk-bucica.jpg" },
   { id: "medaljon-1", naziv: "Medaljon „No pain“ sa dizačem", kategorija: "privesci", cena: null, slika: "slike/medaljon-1.jpg" },
   { id: "medaljon-2", naziv: "Medaljon „No pain no gain“", kategorija: "privesci", cena: null, slika: "slike/medaljon-2.jpg" },
   {
@@ -42,7 +75,7 @@ const PROIZVODI = [
   { id: "girja-teg", naziv: "Privezak girja i teg", kategorija: "privesci", cena: null, slika: "slike/girja-teg.jpg" },
   { id: "hex", naziv: "Privezak hex bučica u boji", kategorija: "privesci", cena: null, slika: "slike/hex.jpg" },
   { id: "neon", naziv: "Privezak bučica i girja u duginim bojama", kategorija: "privesci", cena: null, slika: "slike/neon.jpg" },
-  { id: "strong-beautiful", naziv: "Privezak „Strong is beautiful“", kategorija: "privesci", cena: null, slika: "slike/strong-beautiful.jpg" },
+  { id: "strong-beautiful", naziv: "Privezak „Strong is beautiful“", kategorija: "privesci", cena: 350, slika: "slike/strong-beautiful.jpg" },
   { id: "silueta", naziv: "Privezak silueta vežbačice", kategorija: "privesci", cena: null, slika: "slike/silueta.jpg" },
   { id: "girje", naziv: "Privezak girja u boji", kategorija: "privesci", cena: null, slika: "slike/girje.jpg" },
   { id: "bucice-boja", naziv: "Privezak bučica u boji", kategorija: "privesci", cena: null, slika: "slike/bucice-boja.jpg" },
