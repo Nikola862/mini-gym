@@ -2,7 +2,7 @@ const on = (sel, ev, fn) => { const el = document.querySelector(sel); if (el) el
 const EMAIL = "stefanmilic77@gmail.com";
 const $ = s => document.querySelector(s);
 const byId = Object.fromEntries(PROIZVODI.map(p => [p.id, p]));
-const din = n => n.toLocaleString("sr-RS") + " din";
+const din = (n, perPiece = false) => n.toLocaleString("sr-RS") + " din" + (perPiece ? "/komad" : "");
 const imgSrc = s => String(s || "").replace(/^\/+/, "");
 
 // Odabrana boja, varijanta, indeks slike u galeriji i tekst gravure po id-u proizvoda
@@ -22,8 +22,11 @@ function getGalleryImages(p, colorName, variantName) {
   if (Array.isArray(p.slike) && p.slike.length) {
     p.slike.forEach(pushUnique);
   }
-  const v = getVariantObj(p, variantName ?? selectedVariant[p.id]);
-  if (v?.slika) pushUnique(v.slika);
+  if (Array.isArray(p.varijante) && p.varijante.length) {
+    const curVar = getVariantObj(p, variantName ?? selectedVariant[p.id]);
+    if (curVar?.slika) pushUnique(curVar.slika);
+    p.varijante.forEach(v => pushUnique(v.slika));
+  }
 
   const col = getColorObj(p, colorName ?? selectedColor[p.id]);
   if (Array.isArray(p.boje) && p.boje.length && col?.slika) {
@@ -61,7 +64,8 @@ function getVariantObj(p, variantName) {
 function getActivePrice(p, variantName) {
   const v = getVariantObj(p, variantName ?? selectedVariant[p?.id]);
   const val = v ? v.cena : p?.cena;
-  return val == null ? "Cena na upit" : din(val);
+  const perPiece = Boolean(v?.poKomadu ?? p?.poKomadu);
+  return val == null ? "Cena na upit" : din(val, perPiece);
 }
 
 function getRawPrice(p, variantName) {
@@ -88,6 +92,18 @@ function getProductImg(p, colorName, variantName, forceIdx) {
     const idx = ((forceIdx % gallery.length) + gallery.length) % gallery.length;
     selectedImgIdx[p.id] = idx;
     return gallery[idx];
+  }
+
+  if (variantName && Array.isArray(p.varijante) && p.varijante.length) {
+    const v = getVariantObj(p, variantName);
+    if (v?.slika) {
+      const vSrc = imgSrc(v.slika);
+      const foundIdx = gallery.indexOf(vSrc);
+      if (foundIdx !== -1) {
+        selectedImgIdx[p.id] = foundIdx;
+        return vSrc;
+      }
+    }
   }
 
   const col = getColorObj(p, colorName ?? selectedColor[p.id]);
@@ -190,11 +206,11 @@ function variantsMarkup(p, activeVariant, scope) {
   const attrVal = scope === "modal" ? "data-modal-var" : "data-var-name";
   return `
     <div class="opt-group">
-      <span class="opt-label">Varijanta</span>
+      <span class="opt-label">Izbor modela</span>
       <div class="variants" role="group" aria-label="Izbor opcije za ${p.naziv}">
         ${p.varijante.map(v => `
           <button type="button" class="var-btn" ${attrId}="${p.id}" ${attrVal}="${v.naziv}" aria-pressed="${v.naziv === activeVariant}">
-            ${v.naziv} (${din(v.cena)})
+            ${v.naziv} (${din(v.cena, Boolean(v.poKomadu ?? p.poKomadu))})
           </button>`).join("")}
       </div>
     </div>`;
@@ -246,6 +262,19 @@ function renderGrid() {
   }).join("");
   document.querySelectorAll("#grid .reveal").forEach(x => observer.observe(x));
   $("#none").hidden = shown.length > 0;
+}
+
+function ensureModalMediaFrame() {
+  const vImg = $("#v-img");
+  if (!vImg) return null;
+  let frame = vImg.closest(".modal-media-wrap");
+  if (!frame) {
+    frame = document.createElement("div");
+    frame.className = "media-wrap modal-media-wrap";
+    vImg.parentNode.insertBefore(frame, vImg);
+    frame.appendChild(vImg);
+  }
+  return frame;
 }
 
 function renderModalOptions(p) {
@@ -303,13 +332,13 @@ function renderModalOptions(p) {
     }
   }
 
-  const vImg = $("#v-img");
-  if (vImg) {
-    let mArrows = $("#v-media-arrows");
+  const frame = ensureModalMediaFrame();
+  if (frame) {
+    let mArrows = frame.querySelector("#v-media-arrows");
     if (!mArrows) {
       mArrows = document.createElement("div");
       mArrows.id = "v-media-arrows";
-      vImg.insertAdjacentElement("afterend", mArrows);
+      frame.appendChild(mArrows);
     }
     const arrowsHtml = mediaArrowsMarkup(p, "modal");
     mArrows.innerHTML = arrowsHtml;
@@ -323,6 +352,7 @@ function view(i) {
   const p = shown[current];
   const activeColor = selectedColor[p.id] || (p.boje && p.boje[0]?.naziv) || null;
   const activeVariant = selectedVariant[p.id] || (p.varijante && p.varijante[0]?.naziv) || null;
+  ensureModalMediaFrame();
   const vImg = $("#v-img");
   if (vImg) {
     vImg.removeAttribute("loading");

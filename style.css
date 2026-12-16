@@ -85,7 +85,8 @@
     --white: #fff;
     --red: #d61f2c;
     --blue: #1d4fb8;
-    --yellow: #ffffff;
+    --yellow: #ffd13b;
+    --price-color: #8fa8c8;
     --green: #178a4c;
     --muted: #51626e;
     --font-display: 'Big Shoulders', Impact, sans-serif;
@@ -451,7 +452,7 @@ nav button[aria-pressed=true] {
 }
 
 .price {
-    color: var(--yellow);
+    color: var(--price-color);
     font-weight: 800;
     font-size: 15px;
     letter-spacing: 0.01em;
@@ -576,7 +577,7 @@ dialog::backdrop {
 
 .total {
     font-weight: 800;
-    color: var(--yellow);
+    color: var(--price-color);
     margin: 16px 0
 }
 
@@ -1971,14 +1972,19 @@ dialog#product p {
     font-size: 12px;
 }
 
-/* Jedinstvena boja svih cena na sajtu */
+/* Zlatni akcenti (--yellow) ostaju netaknuti, a cene imaju smirenu sivkasto-plavu boju */
 #grid .info .price.is-fixed,
 .cards .info .price.is-fixed,
 #product .price.is-fixed,
 #product #v-price.is-fixed,
 .row small.price.is-fixed,
-.total {
-    color: var(--yellow) !important;
+.total,
+#grid .info .price,
+.cards .info .price,
+#product .price,
+#product #v-price,
+.row small.price {
+    color: var(--price-color) !important;
     font-weight: 800 !important;
 }
 
@@ -2034,4 +2040,58 @@ dialog#product p {
         max-width: 100% !important;
         margin: 0 auto !important;
     }
+}
+
+/* Jasniji prikaz slike i strelica unutar modalnog prozora proizvoda */
+#product .modal-media-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 62dvh;
+    background: #12151b;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#product .modal-media-wrap #v-img,
+#product .view .modal-media-wrap img {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    background: transparent;
+}
+
+@media (max-width: 700px) {
+    #product .modal-media-wrap {
+        aspect-ratio: 4 / 3;
+        max-height: 34dvh;
+    }
+}
+
+[data-prod-card="bucice-boja"] .pic img {
+    object-position: center 65%;
+}
+
+/* Ceo prikaz slike za Gumene podmetače za čaše bez odsecanja ivica */
+#product .modal-media-wrap {
+    background: #181c23;
+}
+
+#product .modal-media-wrap img[src*="tegovi-boja"] {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 6px;
+}
+
+[data-prod-card="tegovi-boja"] .pic img {
+    object-fit: contain;
+    background: #181c23;
+    padding: 6px;
 }
