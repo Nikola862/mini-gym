@@ -1902,3 +1902,128 @@ dialog#product button {
         font-size: 0.78rem;
     }
 }
+
+/* === FINALNO UTEZANJE: MODAL, BOJE I MOBILNI PRIKAZ === */
+#product .view {
+    gap: 14px;
+    padding: 14px;
+}
+
+#product #v-name,
+#product .view h2 {
+    font-size: clamp(20px, 2.4vw, 26px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+}
+
+#product #v-price,
+#product .view .price {
+    font-size: 13px !important;
+}
+
+#product .view button,
+#product .view .arrows button {
+    font-size: 12.5px !important;
+    padding: 8px 12px !important;
+    line-height: 1.1 !important;
+}
+
+/* Dugmad za boje: kompaktna i u urednom redu */
+.swatches {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: 2px 0 !important;
+}
+
+.swatch-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1 !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--card2) !important;
+    color: var(--text) !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.swatch-btn:hover {
+    transform: none !important;
+    background: #2c3545 !important;
+    border-color: #7aa2ff !important;
+    box-shadow: none !important;
+}
+
+.swatch-btn[aria-pressed="true"] {
+    border-color: var(--yellow) !important;
+    background: rgba(255, 198, 26, 0.16) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+}
+
+.swatch-dot {
+    width: 9px !important;
+    height: 9px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Na telefonu: još kompaktnije kartice i modal da sve lepo stane */
+@media (max-width: 700px) {
+    #grid .info {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    #grid .info h2 {
+        font-size: 13.5px !important;
+        line-height: 1.2 !important;
+    }
+
+    #grid .info .price {
+        font-size: 12px;
+    }
+
+    #grid .swatch-btn {
+        padding: 4px 6px !important;
+        font-size: 10.5px !important;
+        gap: 4px !important;
+    }
+
+    #grid .swatch-dot {
+        width: 8px !important;
+        height: 8px !important;
+    }
+
+    #grid button[data-add] {
+        font-size: 12px !important;
+        padding: 8px 10px !important;
+    }
+
+    #product {
+        width: calc(100% - 16px) !important;
+        max-height: calc(100dvh - 16px) !important;
+    }
+
+    #product .view {
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    #product .view img {
+        max-height: 28dvh !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+    }
+
+    #product #v-name,
+    #product .view h2 {
+        font-size: 19px !important;
+    }
+}
