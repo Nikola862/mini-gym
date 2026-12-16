@@ -445,7 +445,8 @@ nav button[aria-pressed=true] {
 }
 
 .price {
-    color: var(--muted);
+    color: var(--yellow);
+    font-weight: 700;
     margin-top: auto
 }
 
@@ -2056,22 +2057,6 @@ dialog#product button {
     font-weight: 700 !important;
 }
 
-/* --- Stil prikaza cijena na karticama u katalogu --- */
-#grid .info .price {
-    color: var(--text) !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
-    letter-spacing: 0.01em;
-    margin-top: auto;
-}
-
-#grid li[data-prod-card^="magnezijum-"] .info .price,
-#grid li[data-prod-card="tecna-kreda-250"] .info .price {
-    color: var(--yellow) !important;
-    font-weight: 800 !important;
-    font-size: 1rem !important;
-}
-
 /* --- Strelice za više slika na kartici i u modalu + polje za gravuru --- */
 .media-wrap {
     position: relative;
@@ -2132,4 +2117,15 @@ dialog#product button {
 .gravura-box input {
     padding: 7px 9px;
     font-size: 12px;
+}
+
+/* --- Jedinstvena boja svih cena na sajtu --- */
+#grid .info .price,
+.cards .info .price,
+#product .price,
+#product #v-price,
+.row small.price,
+.total {
+    color: var(--yellow) !important;
+    font-weight: 700 !important;
 }

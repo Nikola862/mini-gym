@@ -363,7 +363,7 @@ function renderCart() {
     return `
       <div class="row">
         <img src="${getProductImg(p, color, variant)}" alt="">
-        <div>${displayName(p, color, variant, engraving)}<br><small>${getActivePrice(p, variant)}</small></div>
+        <div>${displayName(p, color, variant, engraving)}<br><small class="price">${getActivePrice(p, variant)}</small></div>
         <div class="qty">
           <button type="button" data-step="-1" data-id="${key}" aria-label="Smanji količinu">−</button>
           <b>${q}</b>

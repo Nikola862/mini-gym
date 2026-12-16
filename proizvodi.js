@@ -106,7 +106,13 @@ const PROIZVODI = [
   { id: "srce", naziv: "Zlatni privezak srce sa tegom", kategorija: "privesci", cena: null, slika: "slike/srce.jpg" },
   { id: "zlatna-bucica", naziv: "Privezak zlatna bučica", kategorija: "privesci", cena: null, slika: "slike/zlatna-bucica.jpg" },
   { id: "girja-teg", naziv: "Privezak girja i teg", kategorija: "privesci", cena: null, slika: "slike/girja-teg.jpg" },
-  { id: "hex", naziv: "Privezak hex bučica u boji", kategorija: "privesci", cena: null, slika: "slike/hex.jpg" },
+  {
+    id: "hex",
+    naziv: "5KG dumbbell keychan",
+    kategorija: "privesci",
+    cena: 400,
+    slika: "slike/hex.jpg"
+  },
   { id: "neon", naziv: "Privezak bučica i girja u duginim bojama", kategorija: "privesci", cena: null, slika: "slike/neon.jpg" },
   { id: "strong-beautiful", naziv: "Privezak „Strong is beautiful“", kategorija: "privesci", cena: 350, slika: "slike/strong-beautiful.jpg" },
   { id: "silueta", naziv: "Privezak silueta vežbačice", kategorija: "privesci", cena: null, slika: "slike/silueta.jpg" },
