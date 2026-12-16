@@ -1786,3 +1786,119 @@ textarea:hover {
         white-space: nowrap;
     }
 }
+
+/* --- Optimizacija modala, fontova i dugmadi za boje --- */
+#product .view,
+dialog#product>div,
+dialog#product form {
+    gap: 0.7rem;
+    padding: 1rem 1.15rem;
+}
+
+#product h2,
+#product #v-name,
+dialog#product h2 {
+    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    line-height: 1.2;
+    margin: 0;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+#product .price,
+#product #v-price,
+dialog#product p {
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+    margin: 0.25rem 0;
+}
+
+.swatch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.24rem 0.52rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    cursor: pointer;
+}
+
+.swatch-btn[aria-pressed="true"] {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    font-weight: 600;
+}
+
+.swatch-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+#product button,
+dialog#product button {
+    font-size: 0.8rem;
+    padding: 0.42rem 0.7rem;
+}
+
+/* Kartice u katalogu: kompaktnije boje i dugmad */
+#grid .info h2,
+#grid .info h3 {
+    font-size: 0.92rem;
+    line-height: 1.25;
+}
+
+#grid .info .price {
+    font-size: 0.8rem;
+}
+
+#grid .swatch-btn {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.7rem;
+}
+
+@media (max-width: 640px) {
+
+    dialog#product,
+    #product dialog {
+        max-width: 94vw;
+        max-height: 88vh;
+        padding: 0.75rem;
+    }
+
+    #product #v-img,
+    dialog#product img {
+        max-height: 30vh;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        margin: 0 auto;
+    }
+
+    #product h2,
+    #product #v-name {
+        font-size: 1.05rem;
+    }
+
+    .swatch-btn {
+        padding: 0.22rem 0.48rem;
+        font-size: 0.72rem;
+    }
+
+    #product button {
+        padding: 0.38rem 0.62rem;
+        font-size: 0.78rem;
+    }
+}
