@@ -27,14 +27,14 @@ const PROIZVODI = [
     naziv: "Gym Keychain Set",
     kategorija: "privesci",
     cena: null,
-    slika: "slike/keychain-crveni.jpg",
+    slika: "slike/keychain-crveni.jpeg",
     boje: [
-      { naziv: "Crvena", kod: "#d92626", slika: "slike/keychain-crveni.jpg" },
-      { naziv: "Crna", kod: "#1f232a", slika: "slike/keychain-crni.jpg" },
-      { naziv: "Plava", kod: "#1d5fd6", slika: "slike/keychain-plavi.jpg" },
-      { naziv: "Zelena", kod: "#1e8e3e", slika: "slike/keychain-zeleni.jpg" },
-      { naziv: "Ljubičasta", kod: "#7e3af2", slika: "slike/keychain-ljubicasti.jpg" },
-      { naziv: "Žuta", kod: "#eab308", slika: "slike/keychain-zuti.jpg" }
+      { naziv: "Crvena", kod: "#d92626", slika: "slike/keychain-crveni.jpeg" },
+      { naziv: "Crna", kod: "#1f232a", slika: "slike/keychain-crni.jpeg" },
+      { naziv: "Plava", kod: "#1d5fd6", slika: "slike/keychain-plavi.jpeg" },
+      { naziv: "Zelena", kod: "#1e8e3e", slika: "slike/keychain-zeleni.jpeg" },
+      { naziv: "Ljubičasta", kod: "#7e3af2", slika: "slike/keychain-ljubicasti.jpeg" },
+      { naziv: "Žuta", kod: "#eab308", slika: "slike/keychain-zuti.jpeg" }
     ]
   },
   { id: "srce", naziv: "Zlatni privezak srce sa tegom", kategorija: "privesci", cena: null, slika: "slike/srce.jpg" },
