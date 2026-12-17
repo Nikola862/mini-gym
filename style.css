@@ -2095,3 +2095,54 @@ dialog#product p {
     background: #181c23;
     padding: 6px;
 }
+
+/* Jasniji prikaz slike i strelica unutar modalnog prozora proizvoda */
+#product .modal-media-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 62dvh;
+    background: #181c23;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#product .modal-media-wrap #v-img,
+#product .view .modal-media-wrap img {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    background: transparent;
+}
+
+@media (max-width: 700px) {
+    #product .modal-media-wrap {
+        aspect-ratio: 4 / 3;
+        max-height: 34dvh;
+    }
+}
+
+/* Prilagođen prikaz za Gumene bučice na kartici */
+[data-prod-card="bucice-boja"] .pic img {
+    object-position: center 65%;
+}
+
+/* Ceo prikaz slike za Gumene podmetače za čaše bez odsecanja ivica */
+#product .modal-media-wrap img[src*="tegovi-boja"] {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 6px;
+}
+
+[data-prod-card="tegovi-boja"] .pic img {
+    object-fit: contain;
+    background: #181c23;
+    padding: 6px;
+}

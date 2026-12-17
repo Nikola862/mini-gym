@@ -204,14 +204,21 @@ function variantsMarkup(p, activeVariant, scope) {
   if (!Array.isArray(p.varijante) || !p.varijante.length) return "";
   const attrId = scope === "modal" ? "data-modal-var-id" : "data-var-id";
   const attrVal = scope === "modal" ? "data-modal-var" : "data-var-name";
+  const hideVarPrice = Boolean(p.sakrijCenuVarijanti);
   return `
     <div class="opt-group">
       <span class="opt-label">Izbor modela</span>
       <div class="variants" role="group" aria-label="Izbor opcije za ${p.naziv}">
-        ${p.varijante.map(v => `
+        ${p.varijante.map(v => {
+    const showPrice = !(hideVarPrice || v.sakrijCenu);
+    const label = showPrice
+      ? `${v.naziv} (${din(v.cena, Boolean(v.poKomadu ?? p.poKomadu))})`
+      : v.naziv;
+    return `
           <button type="button" class="var-btn" ${attrId}="${p.id}" ${attrVal}="${v.naziv}" aria-pressed="${v.naziv === activeVariant}">
-            ${v.naziv} (${din(v.cena, Boolean(v.poKomadu ?? p.poKomadu))})
-          </button>`).join("")}
+            ${label}
+          </button>`;
+  }).join("")}
       </div>
     </div>`;
 }
